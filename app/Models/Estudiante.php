@@ -70,6 +70,21 @@ class Estudiante extends Model
         ];
     }
 
+    /**
+     * Cédula lista para mostrar en documentos: «V- 12.278.937».
+     */
+    public function getCedulaFormateadaAttribute(): string
+    {
+        $digitos = preg_replace('/\D/', '', (string) $this->cedula);
+        $nacionalidad = strtoupper(trim((string) $this->nacionalidad)) ?: 'V';
+
+        if ($digitos === '') {
+            return trim($nacionalidad.'- '.$this->cedula);
+        }
+
+        return $nacionalidad.'- '.number_format((int) $digitos, 0, ',', '.');
+    }
+
     public function getCursoIdAttribute(): ?int
     {
         return $this->inscripcionActual?->curso_id;

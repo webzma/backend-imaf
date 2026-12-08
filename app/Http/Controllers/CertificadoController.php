@@ -42,7 +42,7 @@ class CertificadoController extends Controller
             : $estudiante->curso_id;
 
         $curso = $cursoId
-            ? $estudiante->cursos()->with('instructor.user')->whereKey($cursoId)->first()
+            ? $estudiante->cursos()->with('instructor.user', 'instructor.especialidad')->whereKey($cursoId)->first()
             : null;
 
         if ($curso && $curso->pivot->estado_aprobacion_curso !== 'aprobado') {
@@ -60,6 +60,12 @@ class CertificadoController extends Controller
         }
 
         try {
+            // DomPDF guarda la caché de las tipografías en storage/fonts; en una
+            // instalación limpia el directorio puede no existir.
+            if (! is_dir(storage_path('fonts'))) {
+                mkdir(storage_path('fonts'), 0775, true);
+            }
+
             $pdf = Pdf::loadView('certificado', compact('estudiante', 'curso', 'profesor'))
                 ->setPaper('a4', 'landscape');
 
