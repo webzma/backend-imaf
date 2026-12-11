@@ -161,7 +161,7 @@ class CursoController extends Controller
             abort(404);
         }
 
-        if (! $interno && (! $estudiante || ! $curso->estudiantes()->whereKey($estudiante->id)->exists())) {
+        if (! $interno && (! $estudiante || ($curso->estado !== 'activo' && ! $curso->matriculas()->whereKey($estudiante->id)->exists()))) {
             abort(404);
         }
 
