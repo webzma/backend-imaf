@@ -254,4 +254,29 @@ class CursoTest extends TestCase
             'nivel_curso_id' => $nivel->id,
         ]);
     }
+
+    public function test_estudiante_puede_ver_detalle_de_curso_activo_para_inscribirse(): void
+    {
+        $user = User::factory()->create(['role' => 'estudiante']);
+        \App\Models\Estudiante::factory()->create(['user_id' => $user->id]);
+        Sanctum::actingAs($user);
+
+        $curso = Curso::factory()->create(['estado' => 'activo']);
+
+        $this->getJson("/api/estudiante/cursos/{$curso->id}")
+            ->assertOk()
+            ->assertJsonFragment(['id' => $curso->id]);
+    }
+
+    public function test_estudiante_no_puede_ver_detalle_de_curso_inactivo_si_no_esta_inscrito(): void
+    {
+        $user = User::factory()->create(['role' => 'estudiante']);
+        \App\Models\Estudiante::factory()->create(['user_id' => $user->id]);
+        Sanctum::actingAs($user);
+
+        $curso = Curso::factory()->create(['estado' => 'inactivo']);
+
+        $this->getJson("/api/estudiante/cursos/{$curso->id}")
+            ->assertNotFound();
+    }
 }
